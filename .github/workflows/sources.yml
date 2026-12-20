@@ -1,0 +1,58 @@
+name: 日常源
+
+# 25 个英文源/中文源，本质都是"拉上游 XML → 翻标题 → 推给网关"
+# 其中 23 个英文源会额外翻正文做双语对照（pool 4 并发、段落级缓存），全量首跑要多花十几分钟，超时从 25 调到 45
+# 准点由 Cloudflare 的 rss-cron 负责：北京 07:40 / 13:40 / 19:40 / 01:40（UTC 23,5,11,17）。
+# 这里只留一天一次兜底，不依赖 CF 那边的 token。
+# 为什么不用 GitHub 自己的 0 */6：这个仓库的 schedule 实测只兑现约 1/4，时间还乱飘，
+# 结果路透能落后 4 小时、WSJ 落后 22 小时（2026-12-15 实测）。
+on:
+  schedule:
+    - cron: "47 16 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sources
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci --omit=dev
+
+      # guid / pubDate 固化表：同一篇文章的 guid 一旦确定就复用，避免上游在
+      # www 前缀、query 参数上抖动时被阅读器当成新文章重复入库
+      - name: 恢复 guid / pubDate 固化表
+        uses: actions/cache@v4
+        with:
+          path: |
+            cache/guid_map.json
+            cache/pub_map.json
+            cache/bi_cache.json
+            cache/title_zh.json
+          key: rssmap-${{ github.run_id }}
+          restore-keys: |
+            rssmap-
+
+      - name: 抓取并推送
+        run: >
+          node push.mjs
+          xueqiu-hots apnews-latest bloomberg-latest hackernews-top nesslabs
+          npr-news politico-latest reuters-breakingviews reuters-investigations
+          reuters-latest reuters-markets scmp-latest the-atlantic-latest
+          economist-asia economist-europe economist-finance-and-economics
+          economist-international economist-leaders guardian-world
+          nytimes-latest newyorker-magazine newyorker-today wsj-latest
+          wsj-markets whitehouse-releases
+        env:
+          FT_KEY: ${{ secrets.FT_KEY }}
+          FT_NO_PROXY: "1"

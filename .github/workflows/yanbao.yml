@@ -1,0 +1,41 @@
+name: 深度研报（行业+公司）
+
+# 每天抓一次东方财富行业研报（只留券商行业深度），构建后推送到网关
+# 北京时间 18:30 = UTC 10:30
+on:
+  schedule:
+    - cron: "30 10 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: yanbao
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci --omit=dev
+
+      # PDF 正文缓存：没它每次都要重下 30 份 PDF（70 秒），有了只抓新增（5 秒）
+      - name: 恢复 PDF 正文缓存
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: yanbao-${{ github.run_id }}
+          restore-keys: |
+            yanbao-
+
+      - name: 抓取并推送
+        run: node push.mjs em-yanbao em-yanbao-company
+        env:
+          FT_KEY: ${{ secrets.FT_KEY }}
+          FT_NO_PROXY: "1"

@@ -1,0 +1,29 @@
+name: 保活
+
+# GitHub 的规则：仓库 60 天没有任何提交，schedule 类型的 workflow 会被自动禁用。
+# 每月 1、2、3 号各敲一次，单次事件被丢还有两次机会，避免一次没兑现就踩到 60 天。
+# 心跳文件只在内容真的变化时提交，不制造无意义 commit。
+on:
+  schedule:
+    - cron: "17 3 1-3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 写入心跳
+        run: date -u +"%Y-%m-%dT%H:%M:%SZ" > .keepalive
+
+      - name: 提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .keepalive
+          git commit -m "keepalive $(date -u +%Y-%m)" || echo "无变化"
+          git push

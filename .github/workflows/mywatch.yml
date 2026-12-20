@@ -1,0 +1,49 @@
+name: 自选池公告与纪要
+
+# 管理员码就是 owner 同步码（WATCH_TOKEN）；列有效同步码，再按码取各自名单；全局按股票只抓一次，再按同步码过滤生成各自
+# mywatch（公告/纪要）和 mywatch-report（A 股东财研报），新增/停用同步码下一轮自动生效。
+# 两层触发：
+#   1) Cloudflare 的 rss-cron 每天三次（北京 06:40 / 12:40 / 22:40）敲门，负责准点；
+#   2) 这里的 schedule 每 6 小时一次当兜底，不依赖任何外部 token。
+# 原因：这个仓库的 GitHub 定时器实测只兑现约四分之一的事件，时间还乱飘
+# （写 14:10 UTC，实际 05:00 UTC 才跑），靠它准点不了；但一天多给几次机会，
+# 即使 CF 那边的 token 失效也不至于断更。push.mjs 有签名去重，重复跑不会重复写库。
+# A 股公告回看 4 天、纪要回看 30 天，漏一轮也不会丢数据。
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: mywatch
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci --omit=dev
+
+      # 公告和纪要 PDF 抽出的正文缓存在这：没缓存每轮要重下几十份 PDF
+      - name: 恢复公告与纪要缓存
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: mywatch-${{ github.run_id }}
+          restore-keys: |
+            mywatch-
+
+      - name: 抓取并推送
+        run: node push.mjs mywatch mywatch-report
+        env:
+          FT_KEY: ${{ secrets.FT_KEY }}
+          WATCH_TOKEN: ${{ secrets.WATCH_TOKEN }}
+          FT_NO_PROXY: "1"

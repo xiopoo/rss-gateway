@@ -1,0 +1,36 @@
+name: 研报源续期
+
+# 研报是纯 D1 被动存储，网关不回源上游；这里不重新抓研报，只把线上现有 XML 原样写回一次，1 秒完成，纯续期。
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 读回并重写研报源
+        env:
+          FT_KEY: ${{ secrets.FT_KEY }}
+        run: |
+          K="${FT_KEY:?FT_KEY missing}"
+          fail=0
+          for slug in em-yanbao em-yanbao-company; do
+            curl -sS --max-time 30 -o "/tmp/$slug.xml" \
+              "https://rss-gateway.pages.dev/tf/feed/$slug.xml?k=$K&src=kv" || true
+            size=$(wc -c < "/tmp/$slug.xml" 2>/dev/null || echo 0)
+            if [ "$size" -lt 5000 ]; then
+              echo "$slug 取回异常（$size 字节），本轮跳过"
+              fail=1
+              continue
+            fi
+            code=$(curl -sS --max-time 30 -o /tmp/resp.json -w "%{http_code}" \
+              -X POST -H "content-type: application/xml" --data-binary "@/tmp/$slug.xml" \
+              "https://rss-gateway.pages.dev/tf/push?k=$K&slug=$slug")
+            echo "$slug -> HTTP $code $(cat /tmp/resp.json)"
+            [ "$code" = "200" ] || fail=1
+          done
+          exit $fail

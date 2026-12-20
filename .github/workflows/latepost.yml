@@ -1,0 +1,51 @@
+name: 晚点预热
+
+# 晚点的 feed 由 Cloudflare Worker 现场拼：抓栏目接口列表 + 20 篇正文。
+# 这 20 次抓取不该让阅读器来等，所以每 2 小时在这里预热一次：
+# 带 DEBUGKEY 访问 /tf/feed/latepost.xml 会跳过库里的那份、强制重建，
+# 重建结果写进 D1（响应头 x-latepost: stored-d1），任何边缘节点读到的都是现成 XML。
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: latepost
+  cancel-in-progress: false
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 预热并校验
+        env:
+          FT_KEY: ${{ secrets.FT_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FT_KEY:-}" ]; then echo "缺少 FT_KEY 密钥"; exit 1; fi
+          URL="https://rss-gateway.pages.dev/tf/feed/latepost.xml?t=${FT_KEY}"
+          curl -sS -m 150 -D hdr.txt -o feed.xml "$URL"
+          grep -i "^x-latepost\|^content-length" hdr.txt || true
+
+          if ! grep -q "<item>" feed.xml; then
+            echo "响应不是 feed：$(head -1 hdr.txt)"
+            head -c 200 feed.xml; echo
+            exit 1
+          fi
+
+          ITEMS=$(grep -o "<item>" feed.xml | wc -l | tr -d " ")
+          BYTES=$(wc -c < feed.xml | tr -d " ")
+          echo "items=$ITEMS bytes=$BYTES"
+          grep -qi "x-latepost: built-site" hdr.txt || { echo "没有真正重建（key 不对或命中了缓存）"; exit 1; }
+          [ "$ITEMS" -ge 10 ] || { echo "条目过少：$ITEMS"; exit 1; }
+          [ "$BYTES" -ge 60000 ] || { echo "体积过小：$BYTES，正文可能没抓到"; exit 1; }
+
+          # 最新一条不能太旧：晚点会休周末，容忍 5 天
+          NEWEST=$(grep -o "<pubDate>[^<]*" feed.xml | head -1 | sed "s/<pubDate>//")
+          echo "newest=$NEWEST"
+          AGE=$(( ( $(date -u +%s) - $(date -u -d "$NEWEST" +%s) ) / 86400 ))
+          echo "age_days=$AGE"
+          [ "$AGE" -le 5 ] || { echo "最新一条已是 ${AGE} 天前，列表可能抓空了"; exit 1; }
+
+          echo "预热完成"

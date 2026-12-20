@@ -1,0 +1,18 @@
+name = "rss-cron"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+
+# UTC。两班：
+#   "40 22,4,14"    -> mywatch.yml  北京 06:40 / 12:40 / 22:40（自选池公告与纪要）
+#   "40 23,5,11,17" -> sources.yml  北京 07:40 / 13:40 / 19:40 / 01:40（25 个镜像源）
+# GitHub 对这个仓库的 schedule 只兑现约 1/4，而且时间乱飘，准点靠这里敲门。
+# 坑：免费版 cron 在部署后要等传播完成，刚部署时紧邻的时间点会被直接跳过
+# （实测部署 40 秒后的点没跑，部署 16 分钟后的点准时跑了）。所以新部署当天最早那一班
+# 可能不跑，属正常，不是坏了；下一班起正常。
+# 每次触发结果记进 KV（cron:last / cron:log），KV 复用网关那个（TMAP）。
+[[kv_namespaces]]
+binding = "KV"
+id = "<KV_NAMESPACE_ID>"
+
+[triggers]
+crons = ["40 22,4,14 * * *", "40 23,5,11,17 * * *"]
