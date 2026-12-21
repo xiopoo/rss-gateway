@@ -6,7 +6,7 @@
 
 | 源 | 在哪跑 | 频率 |
 | --- | --- | --- |
-| 行业深度研报 `em-yanbao` | 本仓库 · GitHub Actions | 每天 18:30 |
+| 行业深度研报 `em-yanbao`、公司深度研报 `em-yanbao-company` | 本仓库 · GitHub Actions | 每天 21:10 由 rss-cron 敲门；GitHub 自带 18:30 schedule 兜底 |
 | 自选池公告与纪要 `mywatch` | 本仓库 · GitHub Actions | 北京 06:40 / 12:40 / 16:40 / 18:40 / 20:40 / 22:40 |
 | 自选池券商研报 `mywatch-report` | 本仓库 · GitHub Actions | 同上（跟着 mywatch 一起跑） |
 | 南方人物周刊、晚点 | Cloudflare Worker（边缘抓取） | 按需，带缓存 |
