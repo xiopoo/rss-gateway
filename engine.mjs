@@ -285,7 +285,8 @@ function feedSourceInline(slug, feed, title, site, limit, minArt) {
                .replace(/\sid="p-rc_[^"]*"/gi, "")
                .replace(/\sdir="(?:ltr|rtl)"/gi, "");
         dh = dh.replace(/^<!\[CDATA\[/, "").replace(/\]\]>$/, "").trim();
-        const link = u.replace(/<!\[CDATA\[|\]\]>/g, "").trim();
+        // WordPress 系 feed 的 link 里 & 常写成 &#038;（Ness Labs 等），不解码会被再转义成 &amp;#038; 把链接弄坏
+        const link = u.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&#0*38;|&#x0*26;/gi, "&").trim();
         if (!link || !/^https?:/.test(link)) continue;
         // 上游自带的 guid 优先原样沿用，用于和直通/镜像层保持同一套 id（见 rawGuid）
         const gi = (((/<guid[^>]*>([\s\S]*?)<\/guid>/.exec(b) || [])[1]) || "").replace(/<!\[CDATA\[|\]\]>/g, "").trim();
@@ -1580,6 +1581,14 @@ SOURCES["nfzm"] = { title: "南方周末", site: "https://www.infzm.com/", limit
 SOURCES["apnews-latest"] = { title: "AP News Latest", site: "https://apnews.com/", limit: 20, mirror: "https://feed.quanwenrss.com/feed/apnews-latest.xml" };
 SOURCES["reuters-breakingviews"] = { title: "Reuters Breakingviews", site: "https://www.reuters.com/breakingviews/", limit: 12, mirror: "https://feed.quanwenrss.com/feed/reuters-breakingviews.xml" };
 SOURCES["reuters-investigations"] = { title: "Reuters Investigations", site: "https://www.reuters.com/investigates/", limit: 10, mirror: "https://feed.quanwenrss.com/feed/reuters-investigations.xml" };
+
+// 2026-12-22 Axios：原来走网关直通（只翻标题、正文没有段落双语），改走 quanwenrss 全文镜像进双语流水线
+SOURCES["axios"] = { title: "Axios", site: "https://www.axios.com/", limit: 30, mirror: "https://feed.quanwenrss.com/feed/axios.xml" };
+
+// 2026-12-22 Ness Labs 通讯：quanwenrss 没有这个源，直接吃官网 newsletter 订阅 feed（自带全文），补上段落双语
+SOURCES["nesslabs-newsletter"] = Object.assign(
+  feedSourceInline("nesslabs-newsletter", "https://nesslabs.com/feed?post_type=newsletter", "Ness Labs", "https://nesslabs.com/", 10, 50),
+  { gver: "h2", keepAll: true });
 
 // ================= 自选池：多用户同步码，名单从网关管理员接口读取 =================
 // 每个有效同步码对应一份名单；每轮合并去重后按股票抓一次，再按各自名单过滤生成独立 feed。
