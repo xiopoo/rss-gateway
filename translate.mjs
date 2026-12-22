@@ -108,7 +108,8 @@ export const BI_SLUGS = new Set([
   "economist-asia", "economist-europe", "economist-finance-and-economics",
   "economist-international", "economist-leaders",
   "guardian-world", "nytimes-latest", "newyorker-magazine", "newyorker-today",
-  "wsj-latest", "wsj-markets", "whitehouse-releases"
+  "wsj-latest", "wsj-markets", "whitehouse-releases",
+  "axios", "nesslabs-newsletter"
 ]);
 const BI_STYLE = "display:block;margin-top:0.35em;margin-bottom:0.85em;font-size:0.88em;line-height:1.72;opacity:0.76;font-weight:400;letter-spacing:0.01em;";
 const BI_MAX_BLOCKS = 60;
