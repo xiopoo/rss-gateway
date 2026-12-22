@@ -1,7 +1,7 @@
 name: 日常源
 
-# 25 个英文源/中文源，本质都是"拉上游 XML → 翻标题 → 推给网关"
-# 其中 23 个英文源会额外翻正文做双语对照（pool 4 并发、段落级缓存），全量首跑要多花十几分钟，超时从 25 调到 45
+# 27 个英文源/中文源，本质都是"拉上游 XML → 翻标题 → 推给网关"
+# 其中 25 个英文源会额外翻正文做双语对照（pool 4 并发、段落级缓存），全量首跑要多花十几分钟，超时从 25 调到 45
 # 准点由 Cloudflare 的 rss-cron 负责：北京 07:40 / 13:40 / 19:40 / 01:40（UTC 23,5,11,17）。
 # 这里只留一天一次兜底，不依赖 CF 那边的 token。
 # 为什么不用 GitHub 自己的 0 */6：这个仓库的 schedule 实测只兑现约 1/4，时间还乱飘，
@@ -52,7 +52,7 @@ jobs:
           economist-asia economist-europe economist-finance-and-economics
           economist-international economist-leaders guardian-world
           nytimes-latest newyorker-magazine newyorker-today wsj-latest
-          wsj-markets whitehouse-releases
+          wsj-markets whitehouse-releases axios nesslabs-newsletter
         env:
           FT_KEY: ${{ secrets.FT_KEY }}
           FT_NO_PROXY: "1"
