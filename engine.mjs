@@ -727,9 +727,8 @@ SOURCES["rfi-latest"] = Object.assign(
   { gver: "h2", keepAll: true });
 
 
-SOURCES["guardian-world"] = Object.assign(
-  feedSourceInline("guardian-world", "https://www.theguardian.com/world/rss", "卫报 · 国际", "https://www.theguardian.com/world", 20, 50),
-  { gver: "h2", keepAll: true });
+// 2026-12-22 卫报：官网上游 RSS 只给摘要（每条 400-1400 字符、句尾带 …），改走 quanwenrss 全文镜像
+SOURCES["guardian-world"] = { title: "卫报 · 国际", site: "https://www.theguardian.com/world", limit: 20, mirror: "https://feed.quanwenrss.com/feed/guardian-world.xml" };
 
 
 // NPR News：官方 RSS 只给标题+摘要，正文回抓文章页；feed 里的导航块不进入正文
@@ -1567,6 +1566,8 @@ SOURCES["economist-finance-and-economics"] = { title: "经济学人 · 金融与
 SOURCES["economist-international"] = { title: "经济学人 · 国际", site: "https://www.economist.com/international", limit: 10, mirror: "https://feed.quanwenrss.com/feed/economist-international.xml" };
 SOURCES["economist-leaders"] = { title: "经济学人 · 社论", site: "https://www.economist.com/leaders", limit: 10, mirror: "https://feed.quanwenrss.com/feed/economist-leaders.xml" };
 SOURCES["newyorker-today"] = { title: "纽约客 · 今日", site: "https://www.newyorker.com/", limit: 8, mirror: "https://feed.quanwenrss.com/feed/newyorker-today.xml" };
+// 2026-12-22 纽约客杂志：官网 magazine/rss 只给一两句导语（约 130 字符），改走 quanwenrss 全文镜像（漫画类条目本身无正文）
+SOURCES["newyorker-magazine"] = { title: "纽约客 · 杂志", site: "https://www.newyorker.com/magazine", limit: 20, mirror: "https://feed.quanwenrss.com/feed/newyorker-magazine.xml" };
 SOURCES["the-atlantic-latest"] = { title: "大西洋月刊 · 最新", site: "https://www.theatlantic.com/", limit: 8, mirror: "https://feed.quanwenrss.com/feed/the-atlantic-latest.xml" };
 
 // 2026-12-22 南华早报：官网上游 RSS 只给约 500 字符的预览（句尾带 …），改回 quanwenrss 全文镜像
