@@ -563,7 +563,6 @@ const RSS_ADD = {
   "economist-leaders": ["https://www.economist.com/leaders/rss.xml", "经济学人 · 社论", "https://www.economist.com/leaders"],
   "economist-international": ["https://www.economist.com/international/rss.xml", "经济学人 · 国际", "https://www.economist.com/international"],
   "bloomberg-latest": ["https://feeds.bloomberg.com/markets/news.rss", "彭博 · 市场", "https://www.bloomberg.com/"],
-  "scmp-latest": ["https://www.scmp.com/rss/91/feed", "南华早报 · 中国", "https://www.scmp.com/"],
   "ftchinese-all": ["http://www.ftchinese.com/rss/news", "FT中文网 · 今日焦点", "https://www.ftchinese.com/"],
   "politico-latest": ["https://rss.politico.com/politics-news.xml", "Politico · 政治", "https://www.politico.com/"],
   "hackernews-top": ["https://hnrss.org/frontpage", "Hacker News · 首页", "https://news.ycombinator.com/"],
@@ -1569,6 +1568,9 @@ SOURCES["economist-international"] = { title: "经济学人 · 国际", site: "h
 SOURCES["economist-leaders"] = { title: "经济学人 · 社论", site: "https://www.economist.com/leaders", limit: 10, mirror: "https://feed.quanwenrss.com/feed/economist-leaders.xml" };
 SOURCES["newyorker-today"] = { title: "纽约客 · 今日", site: "https://www.newyorker.com/", limit: 8, mirror: "https://feed.quanwenrss.com/feed/newyorker-today.xml" };
 SOURCES["the-atlantic-latest"] = { title: "大西洋月刊 · 最新", site: "https://www.theatlantic.com/", limit: 8, mirror: "https://feed.quanwenrss.com/feed/the-atlantic-latest.xml" };
+
+// 2026-12-22 南华早报：官网上游 RSS 只给约 500 字符的预览（句尾带 …），改回 quanwenrss 全文镜像
+SOURCES["scmp-latest"] = { title: "南华早报 · 中国", site: "https://www.scmp.com/", limit: 20, mirror: "https://feed.quanwenrss.com/feed/scmp-latest.xml" };
 
 // 南方周末：官网付费墙只给预览，改走 quanwenrss 全文（免费稿全文，付费稿仍是预览）
 SOURCES["nfzm"] = { title: "南方周末", site: "https://www.infzm.com/", limit: 15, mirror: "https://feed.quanwenrss.com/feed/nfzm-latest.xml" };
