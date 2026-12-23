@@ -1,12 +1,12 @@
 name: 晚点预热
 
 # 晚点的 feed 由 Cloudflare Worker 现场拼：抓栏目接口列表 + 20 篇正文。
-# 这 20 次抓取不该让阅读器来等，所以每 2 小时在这里预热一次：
+# 这 20 次抓取不该让阅读器来等，所以每 30 分钟在这里预热一次（公开仓 Actions 分钟数不限；避开整点以免被 GitHub 定时队列拖后）：
 # 带 DEBUGKEY 访问 /tf/feed/latepost.xml 会跳过库里的那份、强制重建，
 # 重建结果写进 D1（响应头 x-latepost: stored-d1），任何边缘节点读到的都是现成 XML。
 on:
   schedule:
-    - cron: "0 */2 * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 concurrency:
