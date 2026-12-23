@@ -1,10 +1,10 @@
 name: 南人预热
 
 # 南方人物周刊同样是 Worker 现场拼（首页取 id + 30 篇正文，约 12 秒）。
-# 每 6 小时预热一次，结果落 D1，读者侧直接读现成的（x-nfp: stored-d1）。
+# 每 2 小时预热一次（避开整点），结果落 D1，读者侧直接读现成的（x-nfp: stored-d1）。
 on:
   schedule:
-    - cron: "20 */6 * * *"
+    - cron: "23 */2 * * *"
   workflow_dispatch:
 
 concurrency:
